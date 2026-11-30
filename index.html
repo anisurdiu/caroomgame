@@ -1,0 +1,1251 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>ক্যারাম খেলা — Carrom Game</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+
+      :root {
+        --bg: #efe7d6;
+        --bg-2: #e2d5b8;
+        --surface: #fffdf6;
+        --surface-2: #f8f1de;
+        --ink: #2a1f10;
+        --ink-soft: #6b5a3e;
+        --line: #d9c69c;
+        --gold: #b8860b;
+        --gold-bright: #d4a017;
+        --gold-deep: #8a5f06;
+        --gold-ink: #fff8e6;
+        --accent: #9c4a12;
+        --accent-strong: #7c3908;
+        --green: #2e6b34;
+        --green-soft: #e4efdb;
+        --red: #b3352c;
+        --shadow: 0 14px 38px rgba(74, 50, 8, 0.20);
+        --shadow-sm: 0 4px 14px rgba(74, 50, 8, 0.14);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #16120b;
+          --bg-2: #0f0c07;
+          --surface: #221b10;
+          --surface-2: #2b2113;
+          --ink: #f3e9d2;
+          --ink-soft: #c2ab7f;
+          --line: #4a3a1e;
+          --gold: #d4a017;
+          --gold-bright: #f0c33c;
+          --gold-deep: #a87c0d;
+          --gold-ink: #241a02;
+          --accent: #e08a45;
+          --accent-strong: #eda668;
+          --green: #86c98d;
+          --green-soft: #1e2b1a;
+          --red: #e88a80;
+          --shadow: 0 14px 38px rgba(0, 0, 0, 0.55);
+          --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.4);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "Hind Siliguri", system-ui, sans-serif;
+        background:
+          radial-gradient(1100px 480px at 50% -120px, color-mix(in srgb, var(--gold-bright) 16%, transparent), transparent 70%),
+          linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
+        color: var(--ink);
+        min-height: 100vh;
+      }
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 44px; }
+
+      @keyframes riseIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+      @keyframes popIn { 0% { transform: scale(.6); } 55% { transform: scale(1.18); } 100% { transform: scale(1); } }
+      @keyframes overlayIn { from { opacity: 0; transform: scale(.88) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+      @keyframes glowPulse {
+        0%, 100% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 45%, transparent), var(--shadow-sm); }
+        50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold-bright) 75%, transparent), 0 0 18px color-mix(in srgb, var(--gold-bright) 35%, transparent); }
+      }
+      @keyframes msgIn { from { opacity: .35; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+      .rise { animation: riseIn .55s cubic-bezier(.22,.8,.32,1) both; }
+      .rise-1 { animation-delay: .05s; } .rise-2 { animation-delay: .12s; } .rise-3 { animation-delay: .19s; } .rise-4 { animation-delay: .26s; }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; }
+      }
+
+      /* ---------- Header ---------- */
+      header.page-head { margin: 4px 0 18px; }
+      .head-row { display: flex; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
+      .head-text { flex: 1 1 260px; min-width: 0; }
+      header.page-head h1 {
+        font-family: "Baloo Da 2", "Hind Siliguri", sans-serif;
+        font-size: clamp(1.9rem, 5vw, 2.7rem);
+        font-weight: 800; margin: 0 0 2px; line-height: 1.15;
+        background: linear-gradient(100deg, var(--gold-deep), var(--gold-bright) 55%, var(--gold-deep));
+        -webkit-background-clip: text; background-clip: text;
+        -webkit-text-fill-color: transparent; color: var(--gold-deep);
+      }
+      header.page-head p.sub { margin: 0; color: var(--ink-soft); font-size: 1rem; max-width: 56ch; }
+      .credit-badge {
+        display: inline-flex; align-items: center; gap: 8px;
+        margin-top: 12px; padding: 8px 16px;
+        background: linear-gradient(120deg, var(--gold-deep), var(--gold-bright) 60%, var(--gold-deep));
+        color: #fff8e6; font-weight: 700; font-size: .95rem;
+        border-radius: 999px;
+        box-shadow: 0 6px 18px color-mix(in srgb, var(--gold) 45%, transparent), inset 0 1px 0 rgba(255,255,255,.45);
+        letter-spacing: .01em;
+      }
+      @media (prefers-color-scheme: dark) { .credit-badge { color: #241a02; } }
+      .credit-badge .star { font-size: 1.05em; }
+
+      .lang-toggle {
+        display: flex; gap: 0; flex: 0 0 auto;
+        border: 1.5px solid var(--gold);
+        border-radius: 999px; overflow: hidden;
+        background: var(--surface);
+        box-shadow: var(--shadow-sm);
+      }
+      .lang-toggle button {
+        font-family: inherit; font-weight: 700; font-size: .98rem;
+        border: 0; background: transparent; color: var(--ink);
+        padding: 8px 18px; cursor: pointer; min-height: 2.6rem;
+        transition: background .2s, color .2s;
+      }
+      .lang-toggle button[aria-pressed="true"] {
+        background: linear-gradient(120deg, var(--gold-deep), var(--gold-bright));
+        color: #fff8e6;
+      }
+      @media (prefers-color-scheme: dark) { .lang-toggle button[aria-pressed="true"] { color: #241a02; } }
+
+      /* ---------- Layout ---------- */
+      .layout { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 18px; align-items: start; }
+      @media (max-width: 880px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+
+      .board-card {
+        background: linear-gradient(160deg, var(--surface), var(--surface-2));
+        border: 1.5px solid var(--gold);
+        border-radius: 20px;
+        box-shadow: var(--shadow), inset 0 0 0 4px color-mix(in srgb, var(--gold) 14%, transparent);
+        padding: 12px;
+      }
+      .board-frame { position: relative; width: 100%; }
+      canvas#board {
+        display: block; width: 100%; height: auto;
+        border-radius: 12px;
+        touch-action: none; cursor: crosshair;
+        user-select: none; -webkit-user-select: none;
+        box-shadow: 0 8px 26px rgba(50, 30, 4, .35);
+      }
+      .game-over {
+        position: absolute; inset: 0; display: none;
+        align-items: center; justify-content: center;
+        background: rgba(22, 14, 3, 0.66);
+        backdrop-filter: blur(2px);
+        border-radius: 12px; text-align: center; padding: 20px;
+      }
+      .game-over.show { display: flex; }
+      .game-over .inner {
+        background: linear-gradient(165deg, var(--surface), var(--surface-2));
+        border: 1.5px solid var(--gold);
+        border-radius: 18px; padding: 28px 32px; max-width: 430px;
+        box-shadow: var(--shadow);
+        animation: overlayIn .45s cubic-bezier(.22,.9,.3,1.2) both;
+      }
+      .game-over h2 { font-family: "Baloo Da 2", sans-serif; margin: 0 0 6px; font-size: 1.75rem; }
+      .game-over p { margin: 0 0 18px; color: var(--ink-soft); }
+
+      .message-bar {
+        margin-top: 12px;
+        background: linear-gradient(120deg, var(--green-soft), color-mix(in srgb, var(--green-soft) 55%, var(--surface)));
+        border: 1px solid var(--line);
+        border-left: 5px solid var(--gold);
+        color: var(--ink);
+        border-radius: 10px; padding: 10px 14px;
+        font-size: 1.02rem; font-weight: 600; min-height: 2.9rem;
+        display: flex; align-items: center;
+      }
+      .message-bar.flash { animation: msgIn .3s ease both; }
+
+      /* ---------- Panels ---------- */
+      .panel {
+        background: linear-gradient(165deg, var(--surface), var(--surface-2));
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-sm);
+        padding: 16px; margin-bottom: 16px;
+      }
+      .panel h2 {
+        font-family: "Baloo Da 2", sans-serif;
+        font-size: 1.15rem; margin: 0 0 12px; font-weight: 700;
+        color: var(--gold-deep);
+        display: flex; align-items: center; gap: 8px;
+      }
+      @media (prefers-color-scheme: dark) { .panel h2 { color: var(--gold-bright); } }
+      .panel h2::after { content: ""; flex: 1; height: 2px; border-radius: 2px; background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 55%, transparent), transparent); }
+
+      .player-card {
+        display: flex; align-items: center; gap: 12px;
+        border: 1.5px solid var(--line); border-radius: 12px;
+        padding: 10px 12px; margin-bottom: 10px;
+        background: var(--surface);
+        transition: border-color .25s, box-shadow .25s, transform .25s;
+      }
+      .player-card.active { border-color: var(--gold); animation: glowPulse 2.2s ease-in-out infinite; }
+      .coin-dot {
+        width: 32px; height: 32px; border-radius: 50%; flex: 0 0 auto;
+        border: 2px solid rgba(0,0,0,.28);
+        box-shadow: inset 0 -3px 5px rgba(0,0,0,.25), inset 0 2px 3px rgba(255,255,255,.55), 0 2px 5px rgba(0,0,0,.2);
+      }
+      .coin-dot.white { background: radial-gradient(circle at 35% 30%, #fffdf4, #e8d5a5); }
+      .coin-dot.black { background: radial-gradient(circle at 35% 30%, #5d4c3d, #17110d); }
+      .player-meta { flex: 1 1 auto; min-width: 0; }
+      .player-name { font-weight: 700; font-size: 1.03rem; line-height: 1.25; }
+      .player-sub { color: var(--ink-soft); font-size: .86rem; }
+      .player-score { font-family: "Baloo Da 2", sans-serif; font-size: 1.65rem; font-weight: 800; line-height: 1; color: var(--gold-deep); }
+      @media (prefers-color-scheme: dark) { .player-score { color: var(--gold-bright); } }
+      .player-score.pop { animation: popIn .45s cubic-bezier(.22,.9,.3,1.3) both; }
+      .turn-tag { font-size: .78rem; font-weight: 700; color: var(--accent-strong); visibility: hidden; }
+      .player-card.active .turn-tag { visibility: visible; }
+
+      .queen-row { display: flex; align-items: center; gap: 10px; font-size: .95rem; color: var(--ink-soft); padding: 2px 2px 0; }
+      .queen-dot {
+        width: 20px; height: 20px; border-radius: 50%; flex: 0 0 auto;
+        background: radial-gradient(circle at 35% 30%, #f0665c, #a11d14);
+        border: 2px solid rgba(0,0,0,.25);
+        box-shadow: inset 0 -2px 4px rgba(0,0,0,.3), inset 0 2px 3px rgba(255,255,255,.45);
+      }
+
+      .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+      .seg button, .btn {
+        font-family: inherit; font-size: 1rem; font-weight: 600;
+        border-radius: 10px; border: 1px solid var(--line);
+        background: var(--surface); color: var(--ink);
+        padding: 9px 12px; cursor: pointer; min-height: 2.75rem;
+        transition: transform .15s, box-shadow .15s, background .2s, border-color .2s;
+      }
+      .seg button:hover, .btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+      .seg button:active, .btn:active { transform: translateY(0) scale(.98); }
+      .seg button[aria-pressed="true"] {
+        background: linear-gradient(120deg, var(--gold-deep), var(--gold-bright));
+        border-color: var(--gold-deep); color: #fff8e6;
+        box-shadow: 0 4px 12px color-mix(in srgb, var(--gold) 40%, transparent);
+      }
+      @media (prefers-color-scheme: dark) { .seg button[aria-pressed="true"] { color: #241a02; } }
+      .btn-primary {
+        background: linear-gradient(120deg, var(--gold-deep), var(--gold-bright) 65%, var(--gold-deep));
+        border-color: var(--gold-deep); color: #fff8e6; width: 100%;
+        box-shadow: 0 5px 14px color-mix(in srgb, var(--gold) 38%, transparent);
+      }
+      @media (prefers-color-scheme: dark) { .btn-primary { color: #241a02; } }
+      .btn-shoot {
+        background: linear-gradient(120deg, #256b2c, #3f9142);
+        border-color: #256b2c; color: #fff; width: 100%; font-size: 1.12rem;
+        box-shadow: 0 5px 14px rgba(37, 107, 44, .35);
+      }
+      @media (prefers-color-scheme: dark) { .btn-shoot { background: linear-gradient(120deg, #69b872, #8fd495); border-color: #69b872; color: #0d1c0d; } }
+      .btn:disabled, .seg button:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: none; }
+
+      label.field { display: block; font-weight: 600; font-size: .95rem; margin: 12px 0 6px; }
+      select {
+        width: 100%; font-family: inherit; font-size: 1rem;
+        padding: 8px 10px; border-radius: 10px;
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+      }
+      .slider-row { display: flex; align-items: center; gap: 10px; margin: 6px 0 2px; }
+      .slider-row output { font-family: "Baloo Da 2", sans-serif; font-weight: 700; min-width: 3.4ch; text-align: right; }
+      input[type="range"] { flex: 1 1 auto; accent-color: var(--gold-deep); height: 2.25rem; }
+      .move-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .hint { color: var(--ink-soft); font-size: .88rem; margin: 10px 0 0; line-height: 1.55; }
+      .row-btns { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 12px; }
+
+      .rules { font-size: .95rem; line-height: 1.65; }
+      .rules ul { margin: 0; padding-left: 1.2em; }
+      .rules li { margin-bottom: 5px; }
+      .rules b { color: var(--gold-deep); }
+      @media (prefers-color-scheme: dark) { .rules b { color: var(--gold-bright); } }
+
+      footer.credit {
+        margin-top: 22px; text-align: center;
+        color: var(--ink-soft); font-size: .95rem; line-height: 1.7;
+      }
+      footer.credit .credit-line {
+        display: inline-block; font-weight: 700; color: var(--gold-deep);
+        border-top: 2px solid color-mix(in srgb, var(--gold) 55%, transparent);
+        padding-top: 12px;
+      }
+      @media (prefers-color-scheme: dark) { footer.credit .credit-line { color: var(--gold-bright); } }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="page-head rise">
+        <div class="head-row">
+          <div class="head-text">
+            <h1 id="uiTitle">ক্যারাম খেলা</h1>
+            <p class="sub" id="uiSubtitle">কম্পিউটারের সাথে একা খেলুন, অথবা একই স্ক্রিনে বন্ধুর সাথে দুজনে পালা করে খেলুন।</p>
+          </div>
+          <div class="lang-toggle" role="group" aria-label="Language / ভাষা">
+            <button type="button" id="langBn" aria-pressed="true">বাংলা</button>
+            <button type="button" id="langEn" aria-pressed="false">English</button>
+          </div>
+        </div>
+        <div class="credit-badge"><span class="star" aria-hidden="true">✦</span><span>Created by Anisur Rahman — Freelancer &amp; Content Creator</span><span class="star" aria-hidden="true">✦</span></div>
+      </header>
+
+      <div class="layout">
+        <section class="board-card rise rise-1" aria-label="Carrom board">
+          <div class="board-frame">
+            <canvas id="board" width="840" height="840"></canvas>
+            <div class="game-over" id="gameOver">
+              <div class="inner">
+                <h2 id="gameOverTitle">খেলা শেষ!</h2>
+                <p id="gameOverText"></p>
+                <button class="btn btn-primary" id="playAgainBtn" type="button">আবার খেলুন</button>
+              </div>
+            </div>
+          </div>
+          <div class="message-bar" id="messageBar" role="status" aria-live="polite">…</div>
+        </section>
+
+        <aside>
+          <section class="panel rise rise-2" aria-label="Scoreboard">
+            <h2 id="uiScoreboard">স্কোরবোর্ড</h2>
+            <div class="player-card" id="cardP1">
+              <div class="coin-dot white" aria-hidden="true"></div>
+              <div class="player-meta">
+                <div class="player-name" id="nameP1">আপনি</div>
+                <div class="player-sub" id="subP1"></div>
+                <div class="turn-tag" data-turn-tag>▶ এখন এর পালা</div>
+              </div>
+              <div class="player-score" id="scoreP1">০</div>
+            </div>
+            <div class="player-card" id="cardP2">
+              <div class="coin-dot black" aria-hidden="true"></div>
+              <div class="player-meta">
+                <div class="player-name" id="nameP2">কম্পিউটার</div>
+                <div class="player-sub" id="subP2"></div>
+                <div class="turn-tag" data-turn-tag>▶ এখন এর পালা</div>
+              </div>
+              <div class="player-score" id="scoreP2">০</div>
+            </div>
+            <div class="queen-row">
+              <div class="queen-dot" aria-hidden="true"></div>
+              <span id="queenStatus"></span>
+            </div>
+          </section>
+
+          <section class="panel rise rise-3" aria-label="Game settings">
+            <h2 id="uiModeTitle">খেলার ধরন</h2>
+            <div class="seg" role="group" aria-label="Mode">
+              <button type="button" id="modeCpu" aria-pressed="true">🤖 কম্পিউটারের সাথে</button>
+              <button type="button" id="mode2p" aria-pressed="false">👥 দুই খেলোয়াড়</button>
+            </div>
+            <label class="field" for="difficulty" id="uiDifficulty">কম্পিউটারের দক্ষতা</label>
+            <select id="difficulty">
+              <option value="easy">সহজ</option>
+              <option value="normal" selected>মাঝারি</option>
+              <option value="hard">কঠিন</option>
+            </select>
+            <div class="row-btns">
+              <button class="btn btn-primary" id="newGameBtn" type="button">🔄 নতুন খেলা</button>
+              <button class="btn" id="soundBtn" type="button" aria-pressed="true">🔊 শব্দ</button>
+            </div>
+          </section>
+
+          <section class="panel rise rise-3" aria-label="Shot controls">
+            <h2 id="uiControlsTitle">শট নিয়ন্ত্রণ</h2>
+            <label class="field" id="uiStrikerPos">স্ট্রাইকারের অবস্থান</label>
+            <div class="move-btns">
+              <button class="btn" id="moveLeft" type="button">◀ বামে</button>
+              <button class="btn" id="moveRight" type="button">ডানে ▶</button>
+            </div>
+            <label class="field" for="angleRange" id="uiAngle">কোণ (অ্যাঙ্গেল)</label>
+            <div class="slider-row">
+              <input type="range" id="angleRange" min="-78" max="78" value="0" step="1" />
+              <output id="angleOut">০°</output>
+            </div>
+            <label class="field" for="powerRange" id="uiPower">শক্তি (পাওয়ার)</label>
+            <div class="slider-row">
+              <input type="range" id="powerRange" min="10" max="100" value="55" step="1" />
+              <output id="powerOut">৫৫</output>
+            </div>
+            <div style="margin-top:12px">
+              <button class="btn btn-shoot" id="shootBtn" type="button">🎯 শট মারুন</button>
+            </div>
+            <p class="hint" id="uiHint"></p>
+          </section>
+
+          <section class="panel rules rise rise-4" aria-label="Rules">
+            <h2 id="uiRulesTitle">নিয়মকানুন</h2>
+            <ul id="rulesList"></ul>
+          </section>
+        </aside>
+      </div>
+
+      <footer class="credit rise rise-4">
+        <span class="credit-line">Created by Anisur Rahman — Freelancer &amp; Content Creator</span><br />
+        <span id="uiFooterNote"></span>
+      </footer>
+    </div>
+
+    <script>
+      "use strict";
+      // ================= i18n =================
+      var LANG = "bn";
+      var STR = {
+        bn: {
+          docTitle: "ক্যারাম খেলা — Carrom Game",
+          title: "ক্যারাম খেলা",
+          subtitle: "কম্পিউটারের সাথে একা খেলুন, অথবা একই স্ক্রিনে বন্ধুর সাথে দুজনে পালা করে খেলুন।",
+          scoreboard: "স্কোরবোর্ড",
+          turnTag: "▶ এখন এর পালা",
+          modeTitle: "খেলার ধরন",
+          modeCpu: "🤖 কম্পিউটারের সাথে",
+          mode2p: "👥 দুই খেলোয়াড়",
+          difficulty: "কম্পিউটারের দক্ষতা",
+          diffEasy: "সহজ", diffNormal: "মাঝারি", diffHard: "কঠিন",
+          newGame: "🔄 নতুন খেলা",
+          soundOn: "🔊 শব্দ", soundOff: "🔇 নীরব",
+          controlsTitle: "শট নিয়ন্ত্রণ",
+          strikerPos: "স্ট্রাইকারের অবস্থান",
+          moveLeft: "◀ বামে", moveRight: "ডানে ▶",
+          angle: "কোণ (অ্যাঙ্গেল)", power: "শক্তি (পাওয়ার)",
+          shoot: "🎯 শট মারুন",
+          playAgain: "আবার খেলুন",
+          hint: "বোর্ডেও সরাসরি খেলতে পারবেন: স্ট্রাইকার টেনে জায়গা বদলান, তারপর বোর্ডে চাপ দিয়ে টেনে লক্ষ্য ঠিক করে ছেড়ে দিন — স্ট্রাইকার ছুটে যাবে।",
+          rulesTitle: "নিয়মকানুন",
+          rules: [
+            "নিজের রঙের গুটি পকেটে ফেললে পয়েন্ট: <b>সাদা ২০</b>, <b>কালো ১০</b>।",
+            "নিজের গুটি ফেলতে পারলে <b>আবার শট</b> পাবেন; না পারলে পালা বদলাবে।",
+            "<b>কুইন (লাল, ৫০ পয়েন্ট)</b> ফেলার পরের শটেই নিজের গুটি ফেলে “কভার” করতে হয়, নইলে কুইন মাঝখানে ফিরে আসে।",
+            "স্ট্রাইকার পকেটে গেলে <b>ফাউল</b> — নিজের একটি গুটি বোর্ডে ফিরে আসবে।",
+            "কুইন বোর্ডে থাকা অবস্থায় নিজের <b>শেষ গুটি</b> ফেলা যায় না — ফেললে তা ফিরে আসবে।",
+            "একজনের সব গুটি শেষ হলে খেলা শেষ; বেশি পয়েন্ট পাওয়া খেলোয়াড়ই জয়ী।"
+          ],
+          footerNote: "একই ডিভাইসে দুজনে খেলার জন্য “দুই খেলোয়াড়” মোড বেছে নিন — উপরের খেলোয়াড় বোর্ডের উপরের লাইন থেকে শট মারবে।",
+          you: "আপনি", computer: "কম্পিউটার", player1: "খেলোয়াড় ১", player2: "খেলোয়াড় ২",
+          whiteCoins: "সাদা গুটি", blackCoins: "কালো গুটি", left: "বাকি", each: "প্রতিটি", ptsEach: "পয়েন্ট",
+          queenOnBoard: "কুইন বোর্ডে আছে · ৫০ পয়েন্ট (কভার করতে হবে)",
+          queenPending: "কুইন পকেটে! {name}-কে এখন কভার করতে হবে",
+          queenGone: "কুইন খেলা থেকে বেরিয়ে গেছে",
+          msgStart: "খেলা শুরু! {name} প্রথমে শট মারুন — সাদা গুটি {owner}।",
+          ownerYou: "আপনার", ownerP1: "খেলোয়াড় ১-এর",
+          msgTurn: "এবার {name}-এর পালা।",
+          msgGreat: "দারুণ! নিজের গুটি পকেটে — আবার শট মারুন।",
+          msgOppCoin: "প্রতিপক্ষের গুটি পকেটে গেছে — পয়েন্ট প্রতিপক্ষের। এবার {name}-এর পালা।",
+          msgQueenPocket: "কুইন পকেটে! এবার নিজের গুটি ফেলে কভার করুন।",
+          msgQueenCovered: "কুইন + কভার! +৫০ পয়েন্ট 🎉 আবার শট মারুন।",
+          msgQueenCoveredOnly: "কুইন কভার হয়েছে! +৫০ পয়েন্ট 🎉",
+          msgQueenNoCover: "কভার হয়নি — কুইন মাঝখানে ফিরে গেল। এবার {name}-এর পালা।",
+          msgQueenWithStriker: "স্ট্রাইকারসহ কুইন পকেটে — কুইন ফিরে গেল।",
+          msgFoul: "ফাউল! স্ট্রাইকার পকেটে গেছে।",
+          msgFoulReturn: "শাস্তি হিসেবে একটি গুটি বোর্ডে ফিরল।",
+          msgLastCoin: "কুইন বোর্ডে থাকায় শেষ গুটি ফেলা যাবে না — গুটি ফিরে গেল।",
+          msgCpuTurn: "কম্পিউটারের পালা — ভাবছে…",
+          msgCpuShooting: "কম্পিউটার শট মারছে…",
+          msgGameOver: "খেলা শেষ! {name} জয়ী।",
+          winTitle: "🏆 {name} জিতেছেন!",
+          finalScore: "চূড়ান্ত স্কোর — {n1}: {s1} · {n2}: {s2}"
+        },
+        en: {
+          docTitle: "Carrom Game — ক্যারাম খেলা",
+          title: "Carrom Game",
+          subtitle: "Play solo against the computer, or take turns with a friend on the same screen.",
+          scoreboard: "Scoreboard",
+          turnTag: "▶ Now playing",
+          modeTitle: "Game Mode",
+          modeCpu: "🤖 Vs Computer",
+          mode2p: "👥 2 Players",
+          difficulty: "Computer skill level",
+          diffEasy: "Easy", diffNormal: "Medium", diffHard: "Hard",
+          newGame: "🔄 New Game",
+          soundOn: "🔊 Sound", soundOff: "🔇 Muted",
+          controlsTitle: "Shot Controls",
+          strikerPos: "Striker position",
+          moveLeft: "◀ Left", moveRight: "Right ▶",
+          angle: "Angle", power: "Power",
+          shoot: "🎯 Shoot",
+          playAgain: "Play Again",
+          hint: "You can also play right on the board: drag the striker to move it, then press, drag to aim and release — the striker flies.",
+          rulesTitle: "Rules",
+          rules: [
+            "Pocket your own colour to score: <b>white = 20</b>, <b>black = 10</b> points.",
+            "Pocket your own coin and you <b>shoot again</b>; miss, and the turn passes.",
+            "After pocketing the <b>Queen (red, 50 points)</b> you must pocket one of your coins on the next shot to “cover” her — otherwise she returns to the centre.",
+            "If the striker goes in, it's a <b>foul</b> — one of your coins comes back onto the board.",
+            "You can't pocket your <b>last coin</b> while the Queen is still on the board — it will come back.",
+            "The game ends when a player clears all their coins; the higher score wins."
+          ],
+          footerNote: "For two people on one device, pick “2 Players” mode — the top player shoots from the top baseline.",
+          you: "You", computer: "Computer", player1: "Player 1", player2: "Player 2",
+          whiteCoins: "White coins", blackCoins: "Black coins", left: "left", each: "", ptsEach: "pts each",
+          queenOnBoard: "Queen is on the board · 50 points (must be covered)",
+          queenPending: "Queen pocketed! {name} must cover her now",
+          queenGone: "The Queen is out of the game",
+          msgStart: "Game on! First shot: {name}. The white coins belong to {owner}.",
+          ownerYou: "you", ownerP1: "Player 1",
+          msgTurn: "Turn now: {name}.",
+          msgGreat: "Great! You pocketed your coin — shoot again.",
+          msgOppCoin: "Opponent's coin pocketed — the points go to them. Next: {name}.",
+          msgQueenPocket: "Queen pocketed! Now pocket one of your coins to cover her.",
+          msgQueenCovered: "Queen + cover! +50 points 🎉 Shoot again.",
+          msgQueenCoveredOnly: "Queen covered! +50 points 🎉",
+          msgQueenNoCover: "No cover — the Queen returns to the centre. Next: {name}.",
+          msgQueenWithStriker: "Queen pocketed together with the striker — the Queen returns.",
+          msgFoul: "Foul! The striker was pocketed.",
+          msgFoulReturn: "One coin returns to the board as a penalty.",
+          msgLastCoin: "You can't pocket your last coin while the Queen is on the board — the coin returns.",
+          msgCpuTurn: "Computer's turn — thinking…",
+          msgCpuShooting: "The computer is shooting…",
+          msgGameOver: "Game over! Winner: {name}.",
+          winTitle: "🏆 Winner: {name}!",
+          finalScore: "Final score — {n1}: {s1} · {n2}: {s2}"
+        }
+      };
+      function T() { return STR[LANG]; }
+      var BN_DIGITS = ["০","১","২","৩","৪","৫","৬","৭","৮","৯"];
+      function num(n) {
+        var s = String(n);
+        return LANG === "bn" ? s.replace(/\d/g, function (d) { return BN_DIGITS[+d]; }) : s;
+      }
+      function fmt(tpl, map) {
+        return tpl.replace(/\{(\w+)\}/g, function (m, k) { return map && map[k] != null ? map[k] : m; });
+      }
+
+      // ================= Constants =================
+      var S = 840, FRAME = 58;
+      var PLAY_MIN = FRAME, PLAY_MAX = S - FRAME;
+      var POCKET_R = 30, POCKET_VIS = 36;
+      var COIN_R = 16, STRIKER_R = 22;
+      var BASE_OFF = 92;
+      var SLIDE_MIN = PLAY_MIN + 108, SLIDE_MAX = PLAY_MAX - 108;
+      var PTS = { white: 20, black: 10, queen: 50 };
+      var pockets = [
+        { x: PLAY_MIN, y: PLAY_MIN }, { x: PLAY_MAX, y: PLAY_MIN },
+        { x: PLAY_MIN, y: PLAY_MAX }, { x: PLAY_MAX, y: PLAY_MAX }
+      ];
+
+      // ================= Canvas =================
+      var canvas = document.getElementById("board");
+      var ctx = canvas.getContext("2d");
+      var DPR = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = S * DPR; canvas.height = S * DPR;
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+      // ================= Audio =================
+      var audioCtx = null, soundOn = true;
+      function ac() {
+        if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      }
+      function blip(freq, dur, vol, type) {
+        if (!soundOn) return;
+        var a = ac(); if (!a) return;
+        var o = a.createOscillator(), g = a.createGain();
+        o.type = type || "sine"; o.frequency.value = freq;
+        g.gain.setValueAtTime(vol, a.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + dur);
+        o.connect(g); g.connect(a.destination);
+        o.start(); o.stop(a.currentTime + dur);
+      }
+      function sndClick(v) { blip(180 + Math.min(500, v * 0.35), 0.05, 0.12, "triangle"); }
+      function sndPocket() { blip(520, 0.12, 0.18, "sine"); setTimeout(function () { blip(760, 0.14, 0.16, "sine"); }, 60); }
+      function sndFoul() { blip(140, 0.25, 0.18, "sawtooth"); }
+      function sndShoot() { blip(240, 0.07, 0.10, "triangle"); }
+
+      // ================= State =================
+      var mode = "cpu", difficulty = "normal";
+      var coins = [];
+      var striker = { x: S / 2, y: 0, vx: 0, vy: 0, active: false, pocketed: false };
+      var players = [
+        { color: "white", score: 0, pocketed: 0 },
+        { color: "black", score: 0, pocketed: 0 }
+      ];
+      var current = 0, phase = "aim";
+      var queenOnBoard = true, queenPending = -1;
+      var shot = null;
+      var aim = { angle: 0, power: 55 };
+      var dragging = null, aiTimer = null;
+      var lastMsg = { key: "msgStart", params: null };
+      var lastWinner = -1;
+      var prevScores = [0, 0];
+
+      function baselineY(p) { return p === 0 ? PLAY_MAX - BASE_OFF : PLAY_MIN + BASE_OFF; }
+      function isCPU(p) { return mode === "cpu" && p === 1; }
+      function playerName(p) {
+        var t = T();
+        if (p === 0) return mode === "cpu" ? t.you : t.player1;
+        return mode === "cpu" ? t.computer : t.player2;
+      }
+
+      function setupCoins() {
+        coins = [];
+        function add(x, y, color) { coins.push({ x: x, y: y, vx: 0, vy: 0, color: color, active: true }); }
+        var cx = S / 2, cy = S / 2, i, a;
+        add(cx, cy, "queen");
+        for (i = 0; i < 6; i++) {
+          a = (Math.PI / 3) * i + Math.PI / 6;
+          add(cx + Math.cos(a) * (COIN_R * 2 + 3), cy + Math.sin(a) * (COIN_R * 2 + 3), i % 2 === 0 ? "white" : "black");
+        }
+        var pat = ["white", "white", "black", "black"];
+        for (i = 0; i < 12; i++) {
+          a = (Math.PI / 6) * i;
+          add(cx + Math.cos(a) * (COIN_R * 4 + 6), cy + Math.sin(a) * (COIN_R * 4 + 6), pat[i % 4]);
+        }
+      }
+
+      function resetStriker() {
+        striker.x = S / 2; striker.y = baselineY(current);
+        striker.vx = 0; striker.vy = 0; striker.active = true; striker.pocketed = false;
+        aim.angle = 0;
+        syncControls();
+      }
+
+      function newGame() {
+        players[0].score = 0; players[0].pocketed = 0;
+        players[1].score = 0; players[1].pocketed = 0;
+        prevScores = [0, 0];
+        current = 0; queenOnBoard = true; queenPending = -1;
+        phase = "aim"; shot = null; lastWinner = -1;
+        if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
+        setupCoins();
+        resetStriker();
+        document.getElementById("gameOver").classList.remove("show");
+        setMsg("msgStart", { nameKey: 0, ownerKey: mode === "cpu" ? "ownerYou" : "ownerP1" });
+        updatePanel();
+      }
+
+      // ================= Messages & panel =================
+      var msgEl = document.getElementById("messageBar");
+      function renderMsg() {
+        var p = {};
+        if (lastMsg.params) for (var k in lastMsg.params) p[k] = lastMsg.params[k];
+        if (p.nameKey != null) { p.name = playerName(p.nameKey); delete p.nameKey; }
+        if (p.ownerKey != null) { p.owner = T()[p.ownerKey]; delete p.ownerKey; }
+        msgEl.textContent = fmt(T()[lastMsg.key] || "", p);
+        msgEl.classList.remove("flash"); void msgEl.offsetWidth; msgEl.classList.add("flash");
+      }
+      function setMsg(key, params) { lastMsg = { key: key, params: params || null }; renderMsg(); }
+
+      function remaining(p) {
+        var c = players[p].color, n = 0;
+        for (var i = 0; i < coins.length; i++) if (coins[i].active && coins[i].color === c) n++;
+        return n;
+      }
+      function updatePanel() {
+        var t = T();
+        for (var p = 0; p < 2; p++) {
+          var scoreEl = document.getElementById("scoreP" + (p + 1));
+          scoreEl.textContent = num(players[p].score);
+          if (players[p].score !== prevScores[p]) {
+            scoreEl.classList.remove("pop"); void scoreEl.offsetWidth; scoreEl.classList.add("pop");
+            prevScores[p] = players[p].score;
+          }
+          var coinWord = players[p].color === "white" ? t.whiteCoins : t.blackCoins;
+          var per = players[p].color === "white" ? 20 : 10;
+          document.getElementById("subP" + (p + 1)).textContent =
+            coinWord + " · " + t.left + " " + num(remaining(p)) + " · " + (t.each ? t.each + " " : "") + num(per) + " " + t.ptsEach;
+          document.getElementById("nameP" + (p + 1)).textContent = playerName(p);
+          document.getElementById("cardP" + (p + 1)).classList.toggle("active", current === p && phase !== "over");
+        }
+        var tags = document.querySelectorAll("[data-turn-tag]");
+        for (var i = 0; i < tags.length; i++) tags[i].textContent = t.turnTag;
+        var q = document.getElementById("queenStatus");
+        if (queenOnBoard) q.textContent = t.queenOnBoard;
+        else if (queenPending >= 0) q.textContent = fmt(t.queenPending, { name: playerName(queenPending) });
+        else q.textContent = t.queenGone;
+        var busy = isCPU(current) || phase !== "aim";
+        document.getElementById("shootBtn").disabled = busy;
+        document.getElementById("moveLeft").disabled = busy;
+        document.getElementById("moveRight").disabled = busy;
+        document.getElementById("angleRange").disabled = busy;
+        document.getElementById("powerRange").disabled = busy;
+        if (lastWinner >= 0) renderGameOver();
+      }
+      function renderGameOver() {
+        var t = T();
+        document.getElementById("gameOverTitle").textContent = fmt(t.winTitle, { name: playerName(lastWinner) });
+        document.getElementById("gameOverText").textContent = fmt(t.finalScore, {
+          n1: playerName(0), s1: num(players[0].score), n2: playerName(1), s2: num(players[1].score)
+        });
+      }
+
+      // ================= Language =================
+      function applyLang() {
+        var t = T();
+        document.documentElement.lang = LANG === "bn" ? "bn" : "en";
+        document.title = t.docTitle;
+        document.getElementById("uiTitle").textContent = t.title;
+        document.getElementById("uiSubtitle").textContent = t.subtitle;
+        document.getElementById("uiScoreboard").textContent = t.scoreboard;
+        document.getElementById("uiModeTitle").textContent = t.modeTitle;
+        document.getElementById("modeCpu").textContent = t.modeCpu;
+        document.getElementById("mode2p").textContent = t.mode2p;
+        document.getElementById("uiDifficulty").textContent = t.difficulty;
+        var sel = document.getElementById("difficulty");
+        sel.options[0].text = t.diffEasy; sel.options[1].text = t.diffNormal; sel.options[2].text = t.diffHard;
+        document.getElementById("newGameBtn").textContent = t.newGame;
+        document.getElementById("soundBtn").textContent = soundOn ? t.soundOn : t.soundOff;
+        document.getElementById("uiControlsTitle").textContent = t.controlsTitle;
+        document.getElementById("uiStrikerPos").textContent = t.strikerPos;
+        document.getElementById("moveLeft").textContent = t.moveLeft;
+        document.getElementById("moveRight").textContent = t.moveRight;
+        document.getElementById("uiAngle").textContent = t.angle;
+        document.getElementById("uiPower").textContent = t.power;
+        document.getElementById("shootBtn").textContent = t.shoot;
+        document.getElementById("playAgainBtn").textContent = t.playAgain;
+        document.getElementById("uiHint").textContent = t.hint;
+        document.getElementById("uiRulesTitle").textContent = t.rulesTitle;
+        document.getElementById("rulesList").innerHTML = t.rules.map(function (r) { return "<li>" + r + "</li>"; }).join("");
+        document.getElementById("uiFooterNote").textContent = t.footerNote;
+        document.getElementById("langBn").setAttribute("aria-pressed", LANG === "bn" ? "true" : "false");
+        document.getElementById("langEn").setAttribute("aria-pressed", LANG === "en" ? "true" : "false");
+        syncControls();
+        renderMsg();
+        updatePanel();
+      }
+      function setLang(l) { if (LANG !== l) { LANG = l; applyLang(); } }
+      document.getElementById("langBn").addEventListener("click", function () { setLang("bn"); });
+      document.getElementById("langEn").addEventListener("click", function () { setLang("en"); });
+
+      // ================= Controls =================
+      var angleRange = document.getElementById("angleRange");
+      var powerRange = document.getElementById("powerRange");
+      function syncControls() {
+        angleRange.value = Math.round(aim.angle);
+        powerRange.value = Math.round(aim.power);
+        document.getElementById("angleOut").textContent = num(Math.abs(Math.round(aim.angle))) + "°";
+        document.getElementById("powerOut").textContent = num(Math.round(aim.power));
+      }
+      angleRange.addEventListener("input", function () { aim.angle = +angleRange.value; syncControls(); });
+      powerRange.addEventListener("input", function () { aim.power = +powerRange.value; syncControls(); });
+      function slideBy(dx) {
+        if (phase !== "aim" || isCPU(current)) return;
+        striker.x = Math.max(SLIDE_MIN, Math.min(SLIDE_MAX, striker.x + dx));
+      }
+      document.getElementById("moveLeft").addEventListener("click", function () { slideBy(current === 0 ? -14 : 14); });
+      document.getElementById("moveRight").addEventListener("click", function () { slideBy(current === 0 ? 14 : -14); });
+      document.getElementById("shootBtn").addEventListener("click", shootFromControls);
+      document.getElementById("newGameBtn").addEventListener("click", newGame);
+      document.getElementById("playAgainBtn").addEventListener("click", newGame);
+      document.getElementById("difficulty").addEventListener("change", function (e) { difficulty = e.target.value; });
+      var soundBtn = document.getElementById("soundBtn");
+      soundBtn.addEventListener("click", function () {
+        soundOn = !soundOn;
+        soundBtn.textContent = soundOn ? T().soundOn : T().soundOff;
+        soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+        if (soundOn) sndShoot();
+      });
+      var modeCpu = document.getElementById("modeCpu"), mode2p = document.getElementById("mode2p");
+      function setMode(m) {
+        mode = m;
+        modeCpu.setAttribute("aria-pressed", m === "cpu" ? "true" : "false");
+        mode2p.setAttribute("aria-pressed", m === "2p" ? "true" : "false");
+        document.getElementById("difficulty").disabled = (m !== "cpu");
+        newGame();
+      }
+      modeCpu.addEventListener("click", function () { setMode("cpu"); });
+      mode2p.addEventListener("click", function () { setMode("2p"); });
+
+      function shootFromControls() {
+        if (phase !== "aim" || isCPU(current)) return;
+        var dirSign = current === 0 ? -1 : 1;
+        var rad = aim.angle * Math.PI / 180;
+        var dx = Math.sin(rad) * (current === 0 ? 1 : -1);
+        var dy = Math.cos(rad) * dirSign;
+        fire(dx, dy, aim.power);
+      }
+      function fire(dx, dy, power) {
+        var len = Math.hypot(dx, dy); if (len < 0.001) return;
+        dx /= len; dy /= len;
+        var speed = 320 + power * 11.5;
+        striker.vx = dx * speed; striker.vy = dy * speed;
+        phase = "moving";
+        shot = { own: 0, opp: 0, queen: false, strikerPocketed: false, shooter: current };
+        sndShoot();
+        updatePanel();
+      }
+
+      // ================= Pointer on board =================
+      function toBoard(e) {
+        var r = canvas.getBoundingClientRect();
+        return { x: (e.clientX - r.left) * S / r.width, y: (e.clientY - r.top) * S / r.height };
+      }
+      canvas.addEventListener("pointerdown", function (e) {
+        ac();
+        if (phase !== "aim" || isCPU(current)) return;
+        var p = toBoard(e);
+        canvas.setPointerCapture(e.pointerId);
+        if (Math.abs(p.y - striker.y) < 52 && Math.abs(p.x - striker.x) < 60) {
+          dragging = { kind: "slide" };
+          striker.x = Math.max(SLIDE_MIN, Math.min(SLIDE_MAX, p.x));
+        } else {
+          dragging = { kind: "aim", x: p.x, y: p.y };
+          updateAimFromPoint(p);
+        }
+      });
+      canvas.addEventListener("pointermove", function (e) {
+        if (!dragging || phase !== "aim") return;
+        var p = toBoard(e);
+        if (dragging.kind === "slide") striker.x = Math.max(SLIDE_MIN, Math.min(SLIDE_MAX, p.x));
+        else { dragging.x = p.x; dragging.y = p.y; updateAimFromPoint(p); }
+      });
+      canvas.addEventListener("pointerup", function () {
+        if (!dragging) return;
+        var was = dragging; dragging = null;
+        if (was.kind === "aim" && phase === "aim" && !isCPU(current) && aim.power >= 12) shootFromControls();
+      });
+      canvas.addEventListener("pointercancel", function () { dragging = null; });
+      function updateAimFromPoint(p) {
+        var dx = p.x - striker.x, dy = p.y - striker.y;
+        var ahead = current === 0 ? -dy : dy;
+        var side = current === 0 ? dx : -dx;
+        if (ahead < 4) ahead = 4;
+        aim.angle = Math.max(-78, Math.min(78, Math.atan2(side, ahead) * 180 / Math.PI));
+        aim.power = Math.max(10, Math.min(100, Math.hypot(dx, dy) / 3.4));
+        syncControls();
+      }
+
+      // ================= Physics =================
+      function allStopped() {
+        if (Math.hypot(striker.vx, striker.vy) > 0) return false;
+        for (var i = 0; i < coins.length; i++) if (coins[i].active && Math.hypot(coins[i].vx, coins[i].vy) > 0) return false;
+        return true;
+      }
+      function step(dt) {
+        var bodies = [], i, j, b, o;
+        if (striker.active && !striker.pocketed) bodies.push({ o: striker, r: STRIKER_R, m: 1.7, isStriker: true });
+        for (i = 0; i < coins.length; i++) if (coins[i].active) bodies.push({ o: coins[i], r: COIN_R, m: 1, isStriker: false });
+        for (i = 0; i < bodies.length; i++) {
+          b = bodies[i]; o = b.o;
+          o.x += o.vx * dt; o.y += o.vy * dt;
+          var sp = Math.hypot(o.vx, o.vy);
+          if (sp > 0) {
+            var ns = Math.max(0, sp - (150 * dt + sp * 0.55 * dt));
+            if (ns < 7) ns = 0;
+            o.vx *= ns / sp; o.vy *= ns / sp;
+          }
+          var lo = PLAY_MIN + b.r, hi = PLAY_MAX - b.r;
+          if (o.x < lo) { o.x = lo; o.vx = Math.abs(o.vx) * 0.72; }
+          if (o.x > hi) { o.x = hi; o.vx = -Math.abs(o.vx) * 0.72; }
+          if (o.y < lo) { o.y = lo; o.vy = Math.abs(o.vy) * 0.72; }
+          if (o.y > hi) { o.y = hi; o.vy = -Math.abs(o.vy) * 0.72; }
+          for (j = 0; j < 4; j++) {
+            if (Math.hypot(o.x - pockets[j].x, o.y - pockets[j].y) < POCKET_R) { pocketBody(b); break; }
+          }
+        }
+        for (i = 0; i < bodies.length; i++) {
+          for (j = i + 1; j < bodies.length; j++) {
+            var A = bodies[i], B = bodies[j];
+            if (A.isStriker && striker.pocketed) continue;
+            if (B.isStriker && striker.pocketed) continue;
+            if (!A.isStriker && !A.o.active) continue;
+            if (!B.isStriker && !B.o.active) continue;
+            var dx = B.o.x - A.o.x, dy = B.o.y - A.o.y;
+            var dist = Math.hypot(dx, dy), min = A.r + B.r;
+            if (dist > 0 && dist < min) {
+              var nx = dx / dist, ny = dy / dist, overlap = (min - dist) / 2;
+              A.o.x -= nx * overlap; A.o.y -= ny * overlap;
+              B.o.x += nx * overlap; B.o.y += ny * overlap;
+              var rel = (B.o.vx - A.o.vx) * nx + (B.o.vy - A.o.vy) * ny;
+              if (rel < 0) {
+                var imp = -(1 + 0.94) * rel / (1 / A.m + 1 / B.m);
+                A.o.vx -= imp / A.m * nx; A.o.vy -= imp / A.m * ny;
+                B.o.vx += imp / B.m * nx; B.o.vy += imp / B.m * ny;
+                if (Math.abs(imp) > 40) sndClick(Math.abs(imp));
+              }
+            }
+          }
+        }
+      }
+      function pocketBody(b) {
+        if (b.isStriker) {
+          striker.pocketed = true; striker.active = false; striker.vx = 0; striker.vy = 0;
+          if (shot) shot.strikerPocketed = true;
+          sndFoul();
+          return;
+        }
+        var c = b.o;
+        c.active = false; c.vx = 0; c.vy = 0;
+        sndPocket();
+        if (!shot) return;
+        if (c.color === "queen") { shot.queen = true; queenOnBoard = false; }
+        else if (c.color === players[shot.shooter].color) {
+          shot.own++;
+          players[shot.shooter].score += PTS[c.color];
+          players[shot.shooter].pocketed++;
+        } else {
+          shot.opp++;
+          var owner = shot.shooter === 0 ? 1 : 0;
+          players[owner].score += PTS[c.color];
+          players[owner].pocketed++;
+        }
+        updatePanel();
+      }
+
+      // ================= Turn resolution =================
+      function freeSpotNearCenter() {
+        var cx = S / 2, cy = S / 2, cands = [[0, 0]], ring, k, i, j;
+        for (ring = 1; ring <= 3; ring++) for (k = 0; k < 8; k++) {
+          var a = k * Math.PI / 4;
+          cands.push([Math.cos(a) * ring * (COIN_R * 2 + 2), Math.sin(a) * ring * (COIN_R * 2 + 2)]);
+        }
+        for (i = 0; i < cands.length; i++) {
+          var x = cx + cands[i][0], y = cy + cands[i][1], ok = true;
+          for (j = 0; j < coins.length; j++) if (coins[j].active && Math.hypot(coins[j].x - x, coins[j].y - y) < COIN_R * 2 - 2) { ok = false; break; }
+          if (ok) return { x: x, y: y };
+        }
+        return { x: cx, y: cy };
+      }
+      function returnCoin(color) {
+        for (var i = 0; i < coins.length; i++) {
+          if (!coins[i].active && coins[i].color === color) {
+            var s = freeSpotNearCenter();
+            coins[i].x = s.x; coins[i].y = s.y; coins[i].vx = 0; coins[i].vy = 0; coins[i].active = true;
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function resolveTurn() {
+        var shooter = shot.shooter;
+        var me = players[shooter];
+        var continueTurn = false;
+        var msgKey = null, msgParams = null;
+
+        if (shot.queen && !shot.strikerPocketed) {
+          if (shot.own > 0) {
+            me.score += PTS.queen;
+            msgKey = "msgQueenCovered";
+            queenPending = -1;
+          } else {
+            queenPending = shooter;
+            msgKey = "msgQueenPocket";
+          }
+          continueTurn = true;
+        } else if (queenPending === shooter) {
+          if (shot.own > 0 && !shot.strikerPocketed) {
+            me.score += PTS.queen;
+            msgKey = "msgQueenCoveredOnly";
+            continueTurn = true;
+          } else {
+            returnCoin("queen"); queenOnBoard = true;
+            msgKey = "msgQueenNoCover";
+          }
+          queenPending = -1;
+        }
+        if (shot.queen && shot.strikerPocketed) {
+          returnCoin("queen"); queenOnBoard = true; queenPending = -1;
+          msgKey = "msgQueenWithStriker";
+        }
+
+        if (shot.own > 0 && queenOnBoard && remaining(shooter) === 0 && !shot.strikerPocketed) {
+          returnCoin(me.color);
+          me.score = Math.max(0, me.score - PTS[me.color]);
+          me.pocketed = Math.max(0, me.pocketed - 1);
+          msgKey = "msgLastCoin";
+          continueTurn = false;
+          shot.own = 0;
+        }
+
+        if (shot.strikerPocketed) {
+          var foulMsg = "msgFoul";
+          if (me.pocketed > 0 && returnCoin(me.color)) {
+            me.pocketed--;
+            me.score = Math.max(0, me.score - PTS[me.color]);
+            foulMsg = "msgFoulReturn";
+          }
+          msgKey = foulMsg;
+          continueTurn = false;
+          sndFoul();
+        } else if (shot.own > 0) {
+          continueTurn = true;
+          if (!msgKey) msgKey = "msgGreat";
+        } else if (shot.opp > 0 && !msgKey) {
+          msgKey = "msgOppCoin";
+        }
+
+        shot = null;
+
+        var winner = -1;
+        if (remaining(0) === 0 && !queenOnBoard && queenPending < 0) winner = 0;
+        else if (remaining(1) === 0 && !queenOnBoard && queenPending < 0) winner = 1;
+        else if (remaining(0) === 0 && remaining(1) === 0) winner = players[0].score >= players[1].score ? 0 : 1;
+
+        if (winner >= 0) {
+          phase = "over"; lastWinner = winner;
+          document.getElementById("gameOver").classList.add("show");
+          renderGameOver();
+          setMsg("msgGameOver", { nameKey: winner });
+          updatePanel();
+          return;
+        }
+
+        if (!continueTurn) current = shooter === 0 ? 1 : 0;
+        phase = "aim";
+        resetStriker();
+
+        if (msgKey === "msgQueenNoCover" || msgKey === "msgOppCoin") msgParams = { nameKey: current };
+        if (!msgKey) {
+          if (isCPU(current)) msgKey = "msgCpuTurn";
+          else { msgKey = "msgTurn"; msgParams = { nameKey: current }; }
+        }
+        setMsg(msgKey, msgParams);
+        updatePanel();
+        maybeAI();
+      }
+
+      // ================= AI =================
+      function maybeAI() {
+        if (phase !== "aim" || !isCPU(current)) return;
+        aiTimer = setTimeout(aiPlay, 800);
+      }
+      function aiPlay() {
+        if (phase !== "aim" || !isCPU(current)) return;
+        var p = 1, myColor = players[p].color;
+        var err = difficulty === "easy" ? 0.10 : difficulty === "hard" ? 0.018 : 0.05;
+        var baseY = baselineY(p);
+        var targets = coins.filter(function (c) { return c.active && c.color === myColor; });
+        var queen = null, i, j;
+        for (i = 0; i < coins.length; i++) if (coins[i].active && coins[i].color === "queen") queen = coins[i];
+        if (queen && queenPending < 0 && targets.length > 1 && Math.random() < 0.45) targets.push(queen);
+        if (!targets.length) return;
+
+        var best = null;
+        for (i = 0; i < targets.length; i++) {
+          var c = targets[i];
+          for (j = 0; j < 4; j++) {
+            var pk = pockets[j];
+            var ux = pk.x - c.x, uy = pk.y - c.y, ul = Math.hypot(ux, uy);
+            ux /= ul; uy /= ul;
+            var gx = c.x - ux * (STRIKER_R + COIN_R);
+            var gy = c.y - uy * (STRIKER_R + COIN_R);
+            if (gy < baseY + 30) continue;
+            if (gx < SLIDE_MIN - 30 || gx > SLIDE_MAX + 30) continue;
+            var sx = Math.max(SLIDE_MIN, Math.min(SLIDE_MAX, gx));
+            var score = ul + Math.abs(gx - sx) * 2 + Math.hypot(c.x - sx, c.y - baseY) * 0.15;
+            if (c.color === "queen") score += 60;
+            if (!best || score < best.score) best = { score: score, coin: c, gx: gx, gy: gy, sx: sx };
+          }
+        }
+        var aimX, aimY, power;
+        if (best) {
+          striker.x = best.sx;
+          aimX = best.gx; aimY = best.gy;
+          power = Math.max(35, Math.min(96, Math.hypot(best.coin.x - striker.x, best.coin.y - baseY) / 9));
+        } else {
+          var near = targets[0], nd = 1e9;
+          for (var k = 0; k < targets.length; k++) {
+            var dd = Math.hypot(targets[k].x - S / 2, targets[k].y - baseY);
+            if (dd < nd) { nd = dd; near = targets[k]; }
+          }
+          striker.x = Math.max(SLIDE_MIN, Math.min(SLIDE_MAX, near.x));
+          aimX = near.x; aimY = near.y; power = 62;
+        }
+        var ang = Math.atan2(aimY - striker.y, aimX - striker.x) + (Math.random() * 2 - 1) * err;
+        power += (Math.random() * 2 - 1) * 5;
+        setMsg("msgCpuShooting");
+        fire(Math.cos(ang), Math.sin(ang), Math.max(15, Math.min(100, power)));
+      }
+
+      // ================= Board artwork (pre-rendered) =================
+      var boardArt = document.createElement("canvas");
+      boardArt.width = S * DPR; boardArt.height = S * DPR;
+      (function paintBoard() {
+        var b = boardArt.getContext("2d");
+        b.setTransform(DPR, 0, 0, DPR, 0, 0);
+        // rich wooden frame
+        var wood = b.createLinearGradient(0, 0, S, S);
+        wood.addColorStop(0, "#7c4a1e"); wood.addColorStop(0.28, "#a06a35");
+        wood.addColorStop(0.52, "#8a5527"); wood.addColorStop(0.78, "#b07c3f"); wood.addColorStop(1, "#7c4a1e");
+        b.fillStyle = wood; b.fillRect(0, 0, S, S);
+        // wood grain streaks
+        b.save();
+        b.globalAlpha = 0.10; b.strokeStyle = "#3c2005"; b.lineWidth = 2;
+        var seed = 7;
+        function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+        for (var i = 0; i < 46; i++) {
+          var y = rnd() * S;
+          b.beginPath(); b.moveTo(0, y);
+          b.bezierCurveTo(S * 0.3, y + (rnd() * 22 - 11), S * 0.7, y + (rnd() * 22 - 11), S, y + (rnd() * 14 - 7));
+          b.stroke();
+        }
+        b.restore();
+        // frame bevel + gold trim
+        b.strokeStyle = "rgba(46,26,4,.7)"; b.lineWidth = 4; b.strokeRect(4, 4, S - 8, S - 8);
+        b.strokeStyle = "rgba(255,224,150,.35)"; b.lineWidth = 2; b.strokeRect(10, 10, S - 20, S - 20);
+        b.strokeStyle = "#d4a017"; b.lineWidth = 3; b.strokeRect(FRAME - 12, FRAME - 12, S - 2 * (FRAME - 12), S - 2 * (FRAME - 12));
+        // corner rosettes on the frame
+        var corners = [[30, 30], [S - 30, 30], [30, S - 30], [S - 30, S - 30]];
+        for (var ci = 0; ci < 4; ci++) {
+          b.beginPath(); b.arc(corners[ci][0], corners[ci][1], 13, 0, Math.PI * 2);
+          b.fillStyle = "#d4a017"; b.fill();
+          b.lineWidth = 2; b.strokeStyle = "#6e4305"; b.stroke();
+          b.beginPath(); b.arc(corners[ci][0], corners[ci][1], 5.5, 0, Math.PI * 2);
+          b.fillStyle = "#8a5a10"; b.fill();
+        }
+        // play surface
+        var surf = b.createRadialGradient(S / 2, S / 2, 120, S / 2, S / 2, 560);
+        surf.addColorStop(0, "#f7e3b0"); surf.addColorStop(0.6, "#f0d49c"); surf.addColorStop(1, "#e6c584");
+        b.fillStyle = surf; b.fillRect(PLAY_MIN, PLAY_MIN, PLAY_MAX - PLAY_MIN, PLAY_MAX - PLAY_MIN);
+        b.strokeStyle = "#7a4a1d"; b.lineWidth = 3; b.strokeRect(PLAY_MIN, PLAY_MIN, PLAY_MAX - PLAY_MIN, PLAY_MAX - PLAY_MIN);
+
+        var cx = S / 2, cy = S / 2;
+        b.beginPath(); b.arc(cx, cy, 96, 0, Math.PI * 2);
+        b.strokeStyle = "#b3352c"; b.lineWidth = 3; b.stroke();
+        b.beginPath(); b.arc(cx, cy, 88, 0, Math.PI * 2);
+        b.strokeStyle = "rgba(179,53,44,.35)"; b.lineWidth = 1.5; b.stroke();
+        b.beginPath(); b.arc(cx, cy, 30, 0, Math.PI * 2);
+        b.fillStyle = "rgba(179,53,44,.14)"; b.fill();
+        b.strokeStyle = "#b3352c"; b.lineWidth = 2; b.stroke();
+        b.beginPath(); b.arc(cx, cy, 5, 0, Math.PI * 2); b.fillStyle = "#b3352c"; b.fill();
+
+        // diagonal arrows toward pockets
+        b.strokeStyle = "rgba(122,74,29,.6)"; b.lineWidth = 4; b.lineCap = "round";
+        var offs = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
+        for (var oi = 0; oi < 4; oi++) {
+          var ox = offs[oi][0], oy = offs[oi][1];
+          var x1 = cx + ox * 150, y1 = cy + oy * 150, x2 = cx + ox * 268, y2 = cy + oy * 268;
+          b.beginPath(); b.moveTo(x1, y1); b.lineTo(x2, y2); b.stroke();
+          var ah = 16, aa = Math.atan2(y2 - y1, x2 - x1);
+          b.beginPath();
+          b.moveTo(x2, y2); b.lineTo(x2 - ah * Math.cos(aa - 0.42), y2 - ah * Math.sin(aa - 0.42));
+          b.moveTo(x2, y2); b.lineTo(x2 - ah * Math.cos(aa + 0.42), y2 - ah * Math.sin(aa + 0.42));
+          b.stroke();
+        }
+
+        function baseline(y) {
+          b.strokeStyle = "#7a4a1d"; b.lineWidth = 3;
+          b.beginPath(); b.moveTo(SLIDE_MIN - 26, y); b.lineTo(SLIDE_MAX + 26, y); b.stroke();
+          var ends = [SLIDE_MIN - 26, SLIDE_MAX + 26];
+          for (var i = 0; i < 2; i++) {
+            b.beginPath(); b.arc(ends[i], y, 25, 0, Math.PI * 2);
+            b.fillStyle = "rgba(179,53,44,.16)"; b.fill();
+            b.strokeStyle = "#b3352c"; b.lineWidth = 2.5; b.stroke();
+          }
+          b.strokeStyle = "rgba(46,107,52,.5)"; b.lineWidth = 2;
+          b.beginPath(); b.moveTo(SLIDE_MIN, y); b.lineTo(SLIDE_MAX, y); b.stroke();
+        }
+        function sideBaseline(x) {
+          b.strokeStyle = "rgba(122,74,29,.6)"; b.lineWidth = 3;
+          b.beginPath(); b.moveTo(x, SLIDE_MIN - 26); b.lineTo(x, SLIDE_MAX + 26); b.stroke();
+          var ends = [SLIDE_MIN - 26, SLIDE_MAX + 26];
+          for (var i = 0; i < 2; i++) {
+            b.beginPath(); b.arc(x, ends[i], 25, 0, Math.PI * 2);
+            b.fillStyle = "rgba(179,53,44,.12)"; b.fill();
+            b.strokeStyle = "rgba(179,53,44,.6)"; b.lineWidth = 2.5; b.stroke();
+          }
+        }
+        baseline(PLAY_MAX - BASE_OFF);
+        baseline(PLAY_MIN + BASE_OFF);
+        sideBaseline(PLAY_MIN + BASE_OFF);
+        sideBaseline(PLAY_MAX - BASE_OFF);
+
+        // pockets with gold rims
+        for (var j = 0; j < 4; j++) {
+          var pk = pockets[j];
+          var pg = b.createRadialGradient(pk.x - 8, pk.y - 8, 4, pk.x, pk.y, POCKET_VIS);
+          pg.addColorStop(0, "#4a3010"); pg.addColorStop(0.55, "#1c0f02"); pg.addColorStop(1, "#000000");
+          b.beginPath(); b.arc(pk.x, pk.y, POCKET_VIS, 0, Math.PI * 2);
+          b.fillStyle = pg; b.fill();
+          b.lineWidth = 6; b.strokeStyle = "#d4a017"; b.stroke();
+          b.beginPath(); b.arc(pk.x, pk.y, POCKET_VIS + 5, 0, Math.PI * 2);
+          b.strokeStyle = "rgba(110,67,5,.8)"; b.lineWidth = 2; b.stroke();
+        }
+      })();
+
+      // ================= Drawing pieces =================
+      function drawCoin(c) {
+        ctx.beginPath(); ctx.arc(c.x, c.y + 2, COIN_R, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(60,35,5,.25)"; ctx.fill();
+        var g = ctx.createRadialGradient(c.x - 5, c.y - 6, 3, c.x, c.y, COIN_R);
+        if (c.color === "white") { g.addColorStop(0, "#fffaf0"); g.addColorStop(1, "#e0c48d"); }
+        else if (c.color === "black") { g.addColorStop(0, "#5a4a3c"); g.addColorStop(1, "#16100c"); }
+        else { g.addColorStop(0, "#f0665c"); g.addColorStop(1, "#9c1a10"); }
+        ctx.beginPath(); ctx.arc(c.x, c.y, COIN_R, 0, Math.PI * 2);
+        ctx.fillStyle = g; ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = "rgba(70,40,10,.55)"; ctx.stroke();
+        ctx.beginPath(); ctx.arc(c.x, c.y, COIN_R * 0.52, 0, Math.PI * 2);
+        ctx.strokeStyle = c.color === "black" ? "rgba(255,235,200,.4)" : "rgba(120,70,20,.4)";
+        ctx.lineWidth = 1.6; ctx.stroke();
+        ctx.beginPath(); ctx.arc(c.x, c.y, 2.6, 0, Math.PI * 2);
+        ctx.fillStyle = c.color === "black" ? "rgba(255,235,200,.55)" : "rgba(120,70,20,.5)"; ctx.fill();
+      }
+      function drawStriker() {
+        if (!striker.active || striker.pocketed || phase === "over") return;
+        var x = striker.x, y = striker.y;
+        ctx.beginPath(); ctx.arc(x, y + 3, STRIKER_R, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(60,35,5,.28)"; ctx.fill();
+        var g = ctx.createRadialGradient(x - 7, y - 8, 4, x, y, STRIKER_R);
+        g.addColorStop(0, "#ffedb0"); g.addColorStop(0.55, "#eda812"); g.addColorStop(1, "#a96f04");
+        ctx.beginPath(); ctx.arc(x, y, STRIKER_R, 0, Math.PI * 2);
+        ctx.fillStyle = g; ctx.fill();
+        ctx.lineWidth = 2.5; ctx.strokeStyle = "#7c4d05"; ctx.stroke();
+        ctx.beginPath(); ctx.arc(x, y, STRIKER_R * 0.55, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(124,77,5,.65)"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.beginPath(); ctx.arc(x, y, 3.4, 0, Math.PI * 2); ctx.fillStyle = "#7c4d05"; ctx.fill();
+      }
+      function drawAim() {
+        if (phase !== "aim" || isCPU(current)) return;
+        var dirSign = current === 0 ? -1 : 1;
+        var rad = aim.angle * Math.PI / 180;
+        var dx = Math.sin(rad) * (current === 0 ? 1 : -1);
+        var dy = Math.cos(rad) * dirSign;
+        var len = 90 + aim.power * 3.4;
+        ctx.save();
+        ctx.strokeStyle = dragging && dragging.kind === "aim" ? "rgba(179,53,44,.92)" : "rgba(38,32,25,.55)";
+        ctx.lineWidth = 3; ctx.setLineDash([10, 9]);
+        ctx.beginPath();
+        ctx.moveTo(striker.x + dx * (STRIKER_R + 4), striker.y + dy * (STRIKER_R + 4));
+        ctx.lineTo(striker.x + dx * len, striker.y + dy * len);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        var bw = 110, bx = striker.x - bw / 2, by = striker.y + (current === 0 ? 34 : -44);
+        ctx.fillStyle = "rgba(38,32,25,.25)"; ctx.fillRect(bx, by, bw, 9);
+        ctx.fillStyle = aim.power > 78 ? "#b3352c" : aim.power > 45 ? "#c9920e" : "#2e6b34";
+        ctx.fillRect(bx, by, bw * aim.power / 100, 9);
+        ctx.restore();
+      }
+      function render() {
+        ctx.drawImage(boardArt, 0, 0, S, S);
+        for (var i = 0; i < coins.length; i++) if (coins[i].active) drawCoin(coins[i]);
+        drawAim();
+        drawStriker();
+      }
+
+      // ================= Main loop =================
+      var lastT = 0;
+      function loop(t) {
+        requestAnimationFrame(loop);
+        var dt = Math.min(0.033, (t - lastT) / 1000 || 0.016);
+        lastT = t;
+        if (phase === "moving") {
+          var sub = 4, sdt = dt / sub, i;
+          for (i = 0; i < sub; i++) step(sdt);
+          if (allStopped()) {
+            striker.vx = 0; striker.vy = 0;
+            for (i = 0; i < coins.length; i++) { coins[i].vx = 0; coins[i].vy = 0; }
+            resolveTurn();
+          }
+        }
+        render();
+      }
+
+      // ================= Init =================
+      applyLang();
+      newGame();
+      requestAnimationFrame(loop);
+    </script>
+  </body>
+</html>
